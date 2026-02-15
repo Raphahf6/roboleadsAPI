@@ -132,15 +132,23 @@ app.get('/', (req, res) => {
 
 // Exemplo de rota de disparo
 app.get('/send', async (req, res) => {
-    const { num, msg } = req.query;
+    const { num, msg, delay } = req.query;
     if (!sock || !num || !msg) return res.send("Parâmetros ausentes.");
     
     try {
         const jid = `${num}@s.whatsapp.net`;
+        
+        // Simula o "Digitando..." se houver delay informado
+        if (delay) {
+            await sock.sendPresenceUpdate('composing', jid);
+            await sleep(parseInt(delay));
+            await sock.sendPresenceUpdate('paused', jid);
+        }
+
         await sock.sendMessage(jid, { text: msg });
         res.send(`Sucesso: ${num}`);
     } catch (err) {
-        res.send(`Erro: ${err.message}`);
+        res.status(500).send(`Erro: ${err.message}`);
     }
 });
 
